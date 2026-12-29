@@ -1,62 +1,178 @@
-import { type ReactNode } from 'react';
+import LanguageWelcome from './components/LanguageWelcome';
+import { useLayoutEffect, useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ArrowDownRight, ArrowRight, ArrowUpRight, ExternalLink, Menu, X, Search } from 'lucide-react';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import NotFound from '@/pages/not-found';
-import {
-  Route,
-  Switch,
-  useLocation,
-  Router as WouterRouter,
-} from 'wouter';
+import { families, products, officialSources, type Product } from '@/data/catalog';
+import { Route, Switch, Link, useLocation, useParams, Router as WouterRouter } from 'wouter';
+import { type ReactNode } from 'react';
 
 const queryClient = new QueryClient();
-
-function Home() {
-  return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gray-50">
-      <div className="text-center">
-        <h1 className="text-2xl font-bold text-gray-900">
-          Replit Agent is building...
-        </h1>
-        <p className="mt-2 text-sm text-gray-600">
-          Your app will appear here once it's ready.
-        </p>
-      </div>
-    </div>
-  );
+type Lang = 'en' | 'tr' | 'ar';
+const copy = {
+  en: {changeLanguage:'Change language',
+    navProducts:'Products', navColour:'Colour studio', navInspiration:'Inspiration', navGuides:'Guides', navPros:'For professionals', navAbout:'About NURDA', navContact:'Contact',
+    eyebrow:'A considered approach to colour', homeTitle:'Colour that feels like it belongs.', homeText:'NURDA is the verified Permolit distributor in Zakho, Iraq. Explore a thoughtful range of paints and finishes, with a local specialist to help you find your way.', browse:'Explore the collection', more:'Discover NURDA', verified:'Verified Permolit distributor · Zakho, Iraq',
+    collections:'Explore the collection', collectionsText:'A clear view of the families and finishes available through NURDA.', viewAll:'View all products', roomTitle:'A room begins with a feeling.', roomText:'Explore official Permolit room imagery and find a point of view for your next space.', viewInspiration:'Open inspiration', localTitle:'Local knowledge. Official product sources.', localText:'A Zakho-based point of contact for the Permolit range, with product information linked directly to its manufacturer source.', aboutLink:'About NURDA',
+    catalogue:'The collection', catalogueText:'Browse the product names and families in the NURDA catalogue. Product details are linked to their official manufacturer sources.', search:'Search products', familyAll:'All families', sortName:'Name A–Z', sortFamily:'Family', result:'products', imagePending:'Official product image coming soon', officialSource:'Official source', noResults:'No products match this search.', clearFilters:'Clear filters',
+    family:'Product family', source:'Manufacturer source', exploreFamily:'Explore family', productInfo:'Product listing', productText:'For manufacturer-verified details, consult the official product source below.', officialDetails:'View official product information', productImage:'Official product image coming soon', imageAuditTitle:'Product image audit', imageAuditIntro:'Official product pack shots are copied into this site and linked to their exact source pages.', imageAuditAssigned:'official images assigned', imageAuditUnavailable:'unavailable', imageAuditBroken:'load failures detected', imageAuditComplete:'No products are missing an official image, and no image loading errors have been detected.', imageAuditUnavailableTitle:'Products without official product images', imageAuditBrokenTitle:'Product images that failed to load',
+    studio:'Colour studio', studioTitle:'Colour, with a source.', studioText:'The chart below is the official Akçalı Spray colour chart. It applies to Akçalı Spray only; it is not a general Permolit colour guide.', chartScope:'Akçalı Spray colour chart', openChart:'Open chart in a new tab',
+    inspiration:'Inspiration', inspirationTitle:'Spaces with a point of view.', inspirationText:'Official Permolit room imagery offers a starting point for thinking about colour in a room. For product information, follow the linked manufacturer sources.',
+    guides:'Guides & resources', guidesTitle:'Start with the source.', guidesText:'A useful place to begin is the manufacturer’s own product information. These links take you to the official pages represented in the NURDA catalogue.', guideResources:'Manufacturer resources', guideNotice:'We do not publish application, coverage, drying-time or certification advice here. Please refer to the manufacturer’s official information for the product you are considering.',
+    professionals:'For professionals', prosTitle:'A clearer route through the range.', prosText:'For trade and project enquiries, explore the catalogue by family and consult manufacturer product pages for verified details. NURDA is the verified Permolit distributor in Zakho, Iraq.', proBrowse:'Browse product families', proContact:'Contact NURDA',
+    about:'About NURDA', aboutTitle:'A local point of contact for Permolit in Zakho.', aboutText:'NURDA is the verified Permolit distributor in Zakho, Iraq. This independent catalogue presents selected product names and official source links to make the range easier to explore.', aboutFact:'Verified distributor', aboutPlace:'Zakho, Iraq',
+    contact:'Contact', contactTitle:'Talk to NURDA.', contactText:'For product and trade enquiries, reach NURDA in Zakho. Use the form to prepare an email in your email app.', location:'Location', telephone:'Telephone', email:'Email', formName:'Your name', formEmail:'Email address', formSubject:'Subject', formMessage:'How can we help?', send:'Prepare email', required:'Please complete this field.', validEmail:'Enter a valid email address.', formSuccess:'Your email app should open with a draft addressed to NURDA. Review and send it there.', formFailure:'Your email app did not open. You can contact NURDA directly at siparis@nurda.com.', contactNote:'This form opens a prefilled email draft. It does not send your enquiry from this website.',
+    footerLine:'A verified Permolit distributor in Zakho, Iraq.', footerExplore:'Explore', footerContact:'Contact', notFound:'We could not find that page.', backHome:'Return home', menu:'Open navigation', close:'Close navigation', available:'Catalogue listing'
+  },
+  tr: {changeLanguage:'Dili değiştir',
+    navProducts:'Ürünler', navColour:'Renk stüdyosu', navInspiration:'İlham', navGuides:'Rehberler', navPros:'Profesyoneller için', navAbout:'NURDA hakkında', navContact:'İletişim',
+    eyebrow:'Renge özenli bir yaklaşım', homeTitle:'Bulunduğu yere ait hissettiren renk.', homeText:'NURDA, Zakho, Irak’ta doğrulanmış Permolit distribütörüdür. Özenle seçilmiş boya ve yüzeyleri keşfedin; yerel uzmanımız size yol göstersin.', browse:'Koleksiyonu keşfet', more:'NURDA’yı keşfet', verified:'Doğrulanmış Permolit distribütörü · Zakho, Irak',
+    collections:'Koleksiyonu keşfedin', collectionsText:'NURDA üzerinden sunulan ürün aileleri ve yüzeylere açık bir bakış.', viewAll:'Tüm ürünleri gör', roomTitle:'Bir oda bir hisle başlar.', roomText:'Resmî Permolit oda görsellerini keşfedin ve bir sonraki mekânınız için ilham alın.', viewInspiration:'İlhamı keşfet', localTitle:'Yerel bilgi. Resmî ürün kaynakları.', localText:'Permolit ürün yelpazesi için Zakho’da yerel iletişim noktası; ürün bilgileri doğrudan üretici kaynağına bağlıdır.', aboutLink:'NURDA hakkında',
+    catalogue:'Koleksiyon', catalogueText:'NURDA kataloğundaki ürün adlarına ve ailelerine göz atın. Ürün ayrıntıları resmî üretici kaynaklarına bağlanır.', search:'Ürünlerde ara', familyAll:'Tüm aileler', sortName:'İsim A–Z', sortFamily:'Aile', result:'ürün', imagePending:'Resmî ürün görseli yakında', officialSource:'Resmî kaynak', noResults:'Bu aramayla eşleşen ürün yok.', clearFilters:'Filtreleri temizle',
+    family:'Ürün ailesi', source:'Üretici kaynağı', exploreFamily:'Aileyi keşfet', productInfo:'Ürün listesi', productText:'Üretici tarafından doğrulanmış ayrıntılar için aşağıdaki resmî ürün kaynağına başvurun.', officialDetails:'Resmî ürün bilgilerini görüntüle', productImage:'Resmî ürün görseli yakında', imageAuditTitle:'Ürün görseli denetimi', imageAuditIntro:'Resmî ürün ambalaj görselleri bu siteye kopyalandı ve doğru kaynak sayfalarına bağlandı.', imageAuditAssigned:'resmî görsel atandı', imageAuditUnavailable:'mevcut değil', imageAuditBroken:'yükleme hatası', imageAuditComplete:'Resmî görseli olmayan ürün veya görsel yükleme hatası bildirilmedi.', imageAuditUnavailableTitle:'Resmî ürün görseli olmayan ürünler', imageAuditBrokenTitle:'Yüklenemeyen ürün görselleri',
+    studio:'Renk stüdyosu', studioTitle:'Kaynağı belli renkler.', studioText:'Aşağıdaki çizelge resmî Akçalı Sprey renk çizelgesidir. Yalnızca Akçalı Sprey için geçerlidir; genel bir Permolit renk rehberi değildir.', chartScope:'Akçalı Sprey renk çizelgesi', openChart:'Çizelgeyi yeni sekmede aç',
+    inspiration:'İlham', inspirationTitle:'Kendine özgü mekânlar.', inspirationText:'Resmî Permolit oda görselleri, mekânda renk üzerine düşünmek için bir başlangıç sunar. Ürün bilgileri için üretici bağlantılarını izleyin.',
+    guides:'Rehberler ve kaynaklar', guidesTitle:'Kaynağından başlayın.', guidesText:'Başlamak için üreticinin kendi ürün bilgilerine başvurun. Bu bağlantılar NURDA kataloğunda yer alan resmî sayfalara yönlendirir.', guideResources:'Üretici kaynakları', guideNotice:'Burada uygulama, kaplama alanı, kuruma süresi veya sertifika bilgisi paylaşmıyoruz. Değerlendirdiğiniz ürün için üreticinin resmî bilgilerine başvurun.',
+    professionals:'Profesyoneller için', prosTitle:'Ürün yelpazesinde daha net bir yol.', prosText:'Ticari ve proje talepleri için kataloğu ürün ailesine göre inceleyin ve doğrulanmış ayrıntılar için üretici sayfalarına başvurun. NURDA, Zakho, Irak’ta doğrulanmış Permolit distribütörüdür.', proBrowse:'Ürün ailelerine göz at', proContact:'NURDA ile iletişime geç',
+    about:'NURDA hakkında', aboutTitle:'Zakho’da Permolit için yerel iletişim noktası.', aboutText:'NURDA, Zakho, Irak’ta doğrulanmış Permolit distribütörüdür. Bu bağımsız katalog, ürün yelpazesini keşfetmeyi kolaylaştırmak için ürün adlarını ve resmî kaynak bağlantılarını sunar.', aboutFact:'Doğrulanmış distribütör', aboutPlace:'Zakho, Irak',
+    contact:'İletişim', contactTitle:'NURDA ile görüşün.', contactText:'Ürün ve ticari talepleriniz için Zakho’daki NURDA’ya ulaşın. Form, e-posta uygulamanızda bir taslak oluşturur.', location:'Konum', telephone:'Telefon', email:'E-posta', formName:'Adınız', formEmail:'E-posta adresi', formSubject:'Konu', formMessage:'Nasıl yardımcı olabiliriz?', send:'E-posta taslağı oluştur', required:'Lütfen bu alanı doldurun.', validEmail:'Geçerli bir e-posta adresi girin.', formSuccess:'E-posta uygulamanızda NURDA’ya adreslenmiş bir taslak açılmalıdır. Gözden geçirip oradan gönderin.', formFailure:'E-posta uygulamanız açılmadı. NURDA ile doğrudan siparis@nurda.com adresinden iletişime geçebilirsiniz.', contactNote:'Bu form önceden doldurulmuş bir e-posta taslağı açar. Talebinizi bu web sitesinden göndermez.',
+    footerLine:'Zakho, Irak’ta doğrulanmış Permolit distribütörü.', footerExplore:'Keşfet', footerContact:'İletişim', notFound:'Bu sayfa bulunamadı.', backHome:'Ana sayfaya dön', menu:'Menüyü aç', close:'Menüyü kapat', available:'Katalog kaydı'
+  },
+  ar: {changeLanguage:'تغيير اللغة',
+    navProducts:'المنتجات', navColour:'استوديو الألوان', navInspiration:'إلهام', navGuides:'الأدلة', navPros:'للمحترفين', navAbout:'عن نوردا', navContact:'اتصل بنا',
+    eyebrow:'رؤية مدروسة للألوان', homeTitle:'لونٌ يبدو في مكانه.', homeText:'نوردا هي الموزع المعتمد لطلاء بيرموليت في زاخو، العراق. اكتشفوا مجموعة مختارة بعناية من الدهانات والتشطيبات، مع دعم متخصص محلي.', browse:'استكشف المجموعة', more:'اكتشف نوردا', verified:'موزع بيرموليت معتمد · زاخو، العراق',
+    collections:'استكشف المجموعة', collectionsText:'نظرة واضحة على عائلات المنتجات والتشطيبات المتاحة لدى نوردا.', viewAll:'عرض كل المنتجات', roomTitle:'تبدأ الغرفة بإحساس.', roomText:'استكشفوا صور الغرف الرسمية من بيرموليت واستلهموا مساحة جديدة.', viewInspiration:'اكتشف الإلهام', localTitle:'معرفة محلية. مصادر رسمية للمنتجات.', localText:'نقطة تواصل محلية في زاخو لمجموعة بيرموليت، مع روابط مباشرة لمعلومات الشركة المصنعة.', aboutLink:'عن نوردا',
+    catalogue:'المجموعة', catalogueText:'تصفحوا أسماء المنتجات وعائلاتها في كتالوج نوردا. ترتبط التفاصيل بمصادر الشركة المصنعة الرسمية.', search:'ابحث عن المنتجات', familyAll:'كل العائلات', sortName:'الاسم أ–ي', sortFamily:'العائلة', result:'منتج', imagePending:'صورة المنتج الرسمية قريبًا', officialSource:'المصدر الرسمي', noResults:'لا توجد منتجات تطابق البحث.', clearFilters:'مسح عوامل التصفية',
+    family:'عائلة المنتج', source:'مصدر الشركة المصنعة', exploreFamily:'استكشف العائلة', productInfo:'قائمة المنتج', productText:'للحصول على تفاصيل موثقة من الشركة المصنعة، راجعوا المصدر الرسمي أدناه.', officialDetails:'عرض معلومات المنتج الرسمية', productImage:'صورة المنتج الرسمية قريبًا', imageAuditTitle:'تدقيق صور المنتجات', imageAuditIntro:'نُسخت صور عبوات المنتجات الرسمية إلى هذا الموقع وربطت بصفحات مصادرها الدقيقة.', imageAuditAssigned:'صور رسمية معيّنة', imageAuditUnavailable:'غير متاحة', imageAuditBroken:'أخطاء تحميل مكتشفة', imageAuditComplete:'لا توجد منتجات بلا صورة رسمية، ولم تُكتشف أخطاء في تحميل الصور.', imageAuditUnavailableTitle:'منتجات بلا صور رسمية', imageAuditBrokenTitle:'صور منتجات تعذر تحميلها',
+    studio:'استوديو الألوان', studioTitle:'لون بمصدر موثوق.', studioText:'المخطط أدناه هو مخطط الألوان الرسمي لبخاخ أكجالي. يخص بخاخ أكجالي فقط، وليس دليلاً عاماً لألوان بيرموليت.', chartScope:'مخطط ألوان بخاخ أكجالي', openChart:'افتح المخطط في علامة تبويب جديدة',
+    inspiration:'إلهام', inspirationTitle:'مساحات لها طابعها.', inspirationText:'تقدم صور الغرف الرسمية من بيرموليت نقطة انطلاق للتفكير في ألوان المساحات. لمعلومات المنتجات، اتبعوا روابط الشركة المصنعة.',
+    guides:'الأدلة والمصادر', guidesTitle:'ابدأوا من المصدر.', guidesText:'أفضل نقطة بداية هي معلومات المنتجات لدى الشركة المصنعة. تنقلكم الروابط إلى الصفحات الرسمية الواردة في كتالوج نوردا.', guideResources:'مصادر الشركة المصنعة', guideNotice:'لا نقدم هنا إرشادات فنية حول التطبيق أو التغطية أو وقت الجفاف أو الشهادات. يرجى الرجوع إلى المعلومات الرسمية للمنتج.',
+    professionals:'للمحترفين', prosTitle:'طريق أوضح لاستكشاف المجموعة.', prosText:'لاستفسارات الأعمال والمشاريع، استكشفوا الكتالوج حسب العائلة وراجعوا صفحات الشركة المصنعة للتفاصيل الموثقة. نوردا موزع بيرموليت المعتمد في زاخو، العراق.', proBrowse:'تصفح عائلات المنتجات', proContact:'تواصل مع نوردا',
+    about:'عن نوردا', aboutTitle:'نقطة تواصل محلية لبيرموليت في زاخو.', aboutText:'نوردا هي الموزع المعتمد لطلاء بيرموليت في زاخو، العراق. يعرض هذا الكتالوج المستقل أسماء المنتجات وروابط المصادر الرسمية لتسهيل استكشاف المجموعة.', aboutFact:'موزع معتمد', aboutPlace:'زاخو، العراق',
+    contact:'اتصل بنا', contactTitle:'تواصلوا مع نوردا.', contactText:'لاستفسارات المنتجات والأعمال، تواصلوا مع نوردا في زاخو. يجهز النموذج رسالة في تطبيق البريد لديكم.', location:'الموقع', telephone:'الهاتف', email:'البريد الإلكتروني', formName:'الاسم', formEmail:'البريد الإلكتروني', formSubject:'الموضوع', formMessage:'كيف يمكننا المساعدة؟', send:'إعداد رسالة بريد', required:'يرجى تعبئة هذا الحقل.', validEmail:'أدخلوا عنوان بريد إلكتروني صالحاً.', formSuccess:'ينبغي أن يفتح تطبيق البريد لديكم مسودة موجهة إلى نوردا. راجعوها وأرسلوها من هناك.', formFailure:'لم يفتح تطبيق البريد. يمكنكم التواصل مباشرة عبر siparis@nurda.com.', contactNote:'يفتح هذا النموذج مسودة بريد جاهزة، ولا يرسل الاستفسار من هذا الموقع.',
+    footerLine:'موزع بيرموليت المعتمد في زاخو، العراق.', footerExplore:'استكشف', footerContact:'اتصل بنا', notFound:'لم نعثر على هذه الصفحة.', backHome:'العودة إلى الرئيسية', menu:'فتح القائمة', close:'إغلاق القائمة', available:'إدراج في الكتالوج'
+  }
+} as const;
+type CopyKey = keyof typeof copy.en;
+// The legacy key was written even when the visitor never chose a language.
+const preference = 'nurda-selected-language';
+function useLanguage() {
+  const [lang, select] = useState<Lang | null>(() => {
+    try {
+      const value = localStorage.getItem(preference);
+      return value === 'en' || value === 'tr' || value === 'ar' ? value : null;
+    } catch { return null; }
+  });
+  function setLang(value: Lang | null) {
+    try {
+      if (value) localStorage.setItem(preference, value);
+      else localStorage.removeItem(preference);
+    } catch { /* Keep the choice in memory when storage is blocked. */ }
+    select(value);
+  }
+  useLayoutEffect(() => {
+    document.documentElement.lang = lang ?? 'en';
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    if (!lang) document.title = 'Welcome — NURDA Paint';
+  }, [lang]);
+  const t = (key: CopyKey) => copy[lang ?? 'en'][key] as string;
+  return {lang, setLang, t};
 }
-
-function Router() {
-  return (
-    // Keep a shared shell (sidebar, navbar) outside the boundary so it
-    // survives a page crash.
-    <RoutedErrorBoundary>
-      <Switch>
-        <Route path="/" component={Home} />
-        <Route component={NotFound} />
-      </Switch>
-    </RoutedErrorBoundary>
-  );
+function Wordmark() {
+  return <img className="wordmark" src="/brand/nurda-wordmark.webp" alt="NURDA" width="1024" height="255"/>;
 }
-
-function RoutedErrorBoundary({ children }: { children: ReactNode }) {
-  const [location] = useLocation();
-  return <ErrorBoundary resetKey={location}>{children}</ErrorBoundary>;
+function Header({lang,setLang,t}:{lang:Lang;setLang:(v:Lang)=>void;t:(k:CopyKey)=>string}) {
+  const [loc]=useLocation();const [open,setOpen]=useState(false);
+  const nav:[string,CopyKey][]=[['/products','navProducts'],['/colour-studio','navColour'],['/inspiration','navInspiration'],['/guides','navGuides'],['/professionals','navPros'],['/about','navAbout'],['/contact','navContact']];
+  const links=nav.map(([href,key])=><Link key={href} href={href} data-testid={`link-nav-${href.slice(1)}`} className={loc===href||loc.startsWith(href+'/')?'active':''} onClick={()=>setOpen(false)}>{t(key)}</Link>);
+  return <header className="site-header"><Link href="/" className="brand" aria-label="NURDA home" data-testid="link-home"><Wordmark/></Link><nav className="nav-links" aria-label="Main navigation">{links}</nav><div className="header-end"><label className="sr-only" htmlFor="language-select">Language</label><select id="language-select" className="lang-select" aria-label={t('changeLanguage')} value={lang} onChange={e=>setLang(e.target.value as Lang)} data-testid="select-language"><option value="en">EN</option><option value="tr">TR</option><option value="ar">AR</option></select><button className="menu-toggle" aria-label={open?t('close'):t('menu')} aria-expanded={open} onClick={()=>setOpen(!open)} data-testid="button-mobile-menu">{open?<X size={21}/>:<Menu size={21}/>}</button></div>{open&&<nav className="mobile-nav" aria-label="Mobile navigation">{links}</nav>}</header>
 }
-
-function App() {
-  return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-          <Router />
-        </WouterRouter>
-        <Toaster />
-      </TooltipProvider>
-    </QueryClientProvider>
-  );
+function Footer({t,reset}:{reset:()=>void;t:(k:CopyKey)=>string}) {
+ return <footer className="footer"><div className="wrap"><div className="footer-top"><div className="footer-brand"><Link href="/" className="footer-logo" data-testid="link-footer-home"><Wordmark/></Link><p>{t('footerLine')}</p><button type="button" className="reset-language" data-testid="reset-language" onClick={reset}>{t('changeLanguage')}</button></div><div className="footer-col"><b>{t('footerExplore')}</b><Link href="/products">{t('navProducts')}</Link><Link href="/colour-studio">{t('navColour')}</Link><Link href="/inspiration">{t('navInspiration')}</Link><Link href="/guides">{t('navGuides')}</Link></div><div className="footer-col"><b>{t('footerContact')}</b><Link href="/contact">{t('navContact')}</Link><a dir="ltr" href="tel:+9647503500202">+964 750 350 0202</a><a href="mailto:siparis@nurda.com">siparis@nurda.com</a></div></div><div className="footer-bottom"><span>© NURDA Paint</span><span>{t('verified')}</span></div></div></footer>
 }
-
+function Intro({kicker,title,text}:{kicker:string;title:string;text:string}) {return <section className="wrap page-intro reveal"><span className="kicker">{kicker}</span><h1 className="display">{title}</h1><p>{text}</p></section>}
+function FamilyGrid({t}:{t:(k:CopyKey)=>string}) {return <div className="family-grid">{families.map((f,i)=><Link href={`/products/${f.slug}`} className="family-tile" key={f.slug} data-testid={`link-family-${f.slug}`}><span>{String(i+1).padStart(2,'0')} / {t('family')}</span><h3>{f.name}</h3><ArrowUpRight className="arrow" size={18}/></Link>)}</div>}
+function ProductVisual({
+ product,
+ t,
+ onImageUnavailable,
+ loading = 'lazy',
+}:{
+ product:Product;
+ t:(k:CopyKey)=>string;
+ onImageUnavailable?:(slug:string)=>void;
+ loading?:'eager'|'lazy';
+}) {
+ const [failed,setFailed]=useState(false);
+ if(!product.image||!product.imageSourceUrl||failed)return <span className="pending">{t('imagePending')}</span>;
+ return <img src={product.image} alt={`${product.name} official product pack shot`} loading={loading} onError={()=>{setFailed(true);onImageUnavailable?.(product.slug)}}/>;
+}
+function ProductCard({product,t,onImageUnavailable}:{product:Product;t:(k:CopyKey)=>string;onImageUnavailable?:(slug:string)=>void}) {
+ const fam=families.find(f=>f.slug===product.family);
+ return <article className="product-card" data-testid={`card-product-${product.slug}`}><Link href={`/product/${product.slug}`} className="product-visual" aria-label={`${product.name} — ${t('productInfo')}`} data-testid={`link-product-${product.slug}`}><ProductVisual product={product} t={t} onImageUnavailable={onImageUnavailable}/></Link><div className="product-meta"><small>{product.brand} · {fam?.name}</small><h3>{product.name}</h3><a className="source-link" href={product.sourceUrl} target="_blank" rel="noreferrer">{t('officialSource')} <ExternalLink size={12}/></a></div></article>
+}
+function Home({t}:{t:(k:CopyKey)=>string}) {
+ return <main className="page"><section className="hero"><div className="hero-copy reveal"><span className="kicker">{t('eyebrow')}</span><h1 className="display">{t('homeTitle')}</h1><p>{t('homeText')}</p><Link className="btn" href="/products">{t('browse')} <ArrowRight size={16}/></Link></div><div className="hero-image"><img src="/images/permolit-inspiration.webp" alt="Official Permolit room image: a calm living room with a deep green wall" fetchPriority="high"/><span className="hero-note">{t('verified')}</span></div></section><section className="section wrap"><div className="section-head"><div><span className="kicker">{t('collections')}</span><h2 className="display">{t('catalogue')}</h2></div><div><p>{t('collectionsText')}</p><Link href="/products" className="text-link">{t('viewAll')} <ArrowRight size={14}/></Link></div></div><FamilyGrid t={t}/></section><section className="feature-band"><img src="/images/permolit-inspiration-2.webp" alt="Official Permolit room image: blue feature wall and softly furnished reading corner" loading="lazy"/><div className="feature-content"><span className="kicker">{t('inspiration')}</span><h2 className="display">{t('roomTitle')}</h2><p>{t('roomText')}</p><Link className="text-link" href="/inspiration">{t('viewInspiration')} <ArrowRight size={14}/></Link></div></section><section className="section wrap"><div className="split"><div className="split-copy"><span className="kicker">{t('verified')}</span><h2 className="display">{t('localTitle')}</h2><p>{t('localText')}</p><Link className="text-link" href="/about">{t('aboutLink')} <ArrowRight size={14}/></Link></div><div className="split-image"><img src="/images/permolit-inspiration-3.webp" alt="Official Permolit room image: warm terracotta wall and quiet dining setting" loading="lazy"/></div></div></section></main>
+}
+function Catalogue({t,familyOnly}:{t:(k:CopyKey)=>string;familyOnly?:string}) {
+ const [query,setQuery]=useState('');const [family,setFamily]=useState(familyOnly||'all');const [sort,setSort]=useState('name');const [brokenImages,setBrokenImages]=useState<string[]>([]);
+ useEffect(()=>setFamily(familyOnly||'all'),[familyOnly]);
+ const fam=families.find(x=>x.slug===familyOnly);
+ const filtered=useMemo(()=>products.filter(p=>(!familyOnly||p.family===familyOnly)&&(family==='all'||p.family===family)&&`${p.name} ${p.brand} ${families.find(f=>f.slug===p.family)?.name}`.toLowerCase().includes(query.toLowerCase())).sort((a,b)=>sort==='family'?a.family.localeCompare(b.family)||a.name.localeCompare(b.name):a.name.localeCompare(b.name)),[query,family,sort,familyOnly]);
+ const missingImages=products.filter(p=>!p.image||!p.imageSourceUrl);
+ const brokenProducts=products.filter(p=>brokenImages.includes(p.slug));
+ const assignedImages=products.length-missingImages.length;
+ const markBroken=(slug:string)=>setBrokenImages(current=>current.includes(slug)?current:[...current,slug]);
+ return <main className="page"><Intro kicker={familyOnly?t('family'):t('catalogue')} title={fam?.name||t('catalogue')} text={familyOnly?`${fam?.name}. ${t('catalogueText')}`:t('catalogueText')}/><section className="wrap" style={{paddingBottom:96}}>{familyOnly&&fam&&<p style={{marginTop:-25,marginBottom:28}}><a className="source-link" target="_blank" rel="noreferrer" href={fam.sourceUrl}>{t('source')} <ExternalLink size={12}/></a></p>}<div className="catalog-tools"><div className="search-wrap" style={{position:'relative'}}><Search size={17} style={{position:'absolute',top:17,left:15,color:'#718075'}}/><input className="field" style={{paddingLeft:43}} type="search" aria-label={t('search')} placeholder={t('search')} value={query} onChange={e=>setQuery(e.target.value)} data-testid="input-product-search"/></div>{!familyOnly&&<select className="select" aria-label={t('familyAll')} value={family} onChange={e=>setFamily(e.target.value)} data-testid="select-family"><option value="all">{t('familyAll')}</option>{families.map(f=><option key={f.slug} value={f.slug}>{f.name}</option>)}</select>}<select className="select" aria-label={t('sortName')} value={sort} onChange={e=>setSort(e.target.value)} data-testid="select-sort"><option value="name">{t('sortName')}</option><option value="family">{t('sortFamily')}</option></select></div><div className="image-audit" aria-labelledby="image-audit-title"><div className="image-audit-copy"><span className="kicker">{t('officialSource')}</span><h2 id="image-audit-title">{t('imageAuditTitle')}</h2><p>{t('imageAuditIntro')}</p></div><div className="image-audit-counts"><div><strong>{assignedImages}/{products.length}</strong><span>{t('imageAuditAssigned')}</span></div><div><strong>{missingImages.length}</strong><span>{t('imageAuditUnavailable')}</span></div><div><strong>{brokenProducts.length}</strong><span>{t('imageAuditBroken')}</span></div></div>{missingImages.length>0&&<div className="image-audit-issues"><h3>{t('imageAuditUnavailableTitle')}</h3><ul>{missingImages.map(p=><li key={p.slug}><Link href={`/product/${p.slug}`}>{p.name} · {families.find(f=>f.slug===p.family)?.name}</Link></li>)}</ul></div>}{brokenProducts.length>0&&<div className="image-audit-issues"><h3>{t('imageAuditBrokenTitle')}</h3><ul>{brokenProducts.map(p=><li key={p.slug}><Link href={`/product/${p.slug}`}>{p.name} · {families.find(f=>f.slug===p.family)?.name}</Link></li>)}</ul></div>}{missingImages.length===0&&brokenProducts.length===0&&<p className="image-audit-clear" role="status">{t('imageAuditComplete')}</p>}</div><div className="filter-row"><span>{filtered.length} {t('result')}</span>{(query||family!=='all')&&<button className="text-link" onClick={()=>{setQuery('');setFamily(familyOnly||'all')}} data-testid="button-clear-filters">{t('clearFilters')}</button>}</div>{filtered.length?<div className="product-grid">{filtered.map(p=><ProductCard key={p.slug} product={p} t={t} onImageUnavailable={markBroken}/>)}</div>:<div className="empty-state"><p>{t('noResults')}</p><button className="btn outline" onClick={()=>{setQuery('');setFamily('all')}}>{t('clearFilters')}</button></div>}</section></main>
+}
+function ProductDetail({t}:{t:(k:CopyKey)=>string}) {
+ const {productSlug=''}=useParams();const p=products.find(x=>x.slug===productSlug);const fam=families.find(f=>f.slug===p?.family);
+ if(!p)return <NotFound t={t}/>;
+ return <main className="page"><div className="wrap" style={{padding:'48px 0 100px'}}><div className="kicker"><Link href="/products">{t('catalogue')}</Link>　/　{fam?.name}</div><div className="split" style={{marginTop:38}}><div className="product-visual product-detail-visual" ><ProductVisual key={p.slug} product={p} t={t} loading="eager"/></div><div className="split-copy"><span className="kicker">{p.brand} · {fam?.name}</span><h1 className="display" style={{fontSize:'clamp(38px,5vw,66px)'}}>{p.name}</h1><p>{t('productText')}</p><p style={{color:'#788077',fontSize:12}}>{t('available')}</p><a className="btn" href={p.sourceUrl} target="_blank" rel="noreferrer">{t('officialDetails')} <ExternalLink size={15}/></a><p style={{marginTop:27}}><Link className="text-link" href={`/products/${p.family}`}>{t('exploreFamily')} <ArrowRight size={14}/></Link></p></div></div></div></main>
+}
+function ColourStudio({t}:{t:(k:CopyKey)=>string}) {return <main className="page"><Intro kicker={t('studio')} title={t('studioTitle')} text={t('studioText')}/><section className="wrap" style={{paddingBottom:90}}><div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:20,marginBottom:20}}><div><span className="kicker">{t('chartScope')}</span><p style={{fontSize:12,color:'#6b7169'}}>Akçalı Spray</p></div><a className="text-link" href="/docs/akcali-spray-colour-chart.pdf" target="_blank" rel="noreferrer">{t('openChart')} <ExternalLink size={13}/></a></div><div className="studio-frame"><iframe title={t('chartScope')} src="/docs/akcali-spray-colour-chart.pdf#view=FitH"/></div><a className="source-link" style={{marginTop:15}} href={officialSources.akcalıColourChart} target="_blank" rel="noreferrer">{t('officialSource')} <ExternalLink size={12}/></a></section></main>}
+function Inspiration({t}:{t:(k:CopyKey)=>string}) {const pics=['/images/permolit-inspiration.webp','/images/permolit-inspiration-2.webp','/images/permolit-inspiration-3.webp'];const alts=['Official Permolit room image with a deep green wall and a calm living area','Official Permolit room image with a blue wall and reading chair','Official Permolit room image with a terracotta wall and dining table'];return <main className="page"><Intro kicker={t('inspiration')} title={t('inspirationTitle')} text={t('inspirationText')}/><section className="wrap" style={{paddingBottom:90}}><div className="product-grid">{pics.map((src,i)=><article key={src} style={{background:'#e8e3d8'}}><img src={src} alt={alts[i]} loading="lazy" style={{width:'100%',aspectRatio:'1.15',objectFit:'cover'}}/><div style={{padding:'18px 20px'}}><span className="kicker">Permolit · {String(i+1).padStart(2,'0')}</span></div></article>)}</div></section></main>}
+function Guides({t}:{t:(k:CopyKey)=>string}) {
+ const urls=[...new Map([...families.map(f=>({url:f.sourceUrl,label:f.name})),{url:officialSources.akcalıSpray,label:'Akçalı Spray'},{url:officialSources.motipTechnicalSprays,label:'MOTIP Technical Sprays'}].map(x=>[x.url,x])).values()];
+ return <main className="page"><Intro kicker={t('guides')} title={t('guidesTitle')} text={t('guidesText')}/><section className="wrap" style={{paddingBottom:100}}><h2 className="display" style={{fontSize:34,marginBottom:24}}>{t('guideResources')}</h2><div className="resource-list">{urls.map((x,i)=><div className="resource" key={x.url}><span className="resource-num">{String(i+1).padStart(2,'0')}</span><div><h3>{x.label}</h3><p>{t('officialSource')}</p></div><a className="text-link" href={x.url} target="_blank" rel="noreferrer">{t('source')} <ExternalLink size={13}/></a></div>)}</div><p style={{fontSize:13,color:'#69736b',maxWidth:740,marginTop:28}}>{t('guideNotice')}</p></section></main>
+}
+function Professionals({t}:{t:(k:CopyKey)=>string}) {return <main className="page"><Intro kicker={t('professionals')} title={t('prosTitle')} text={t('prosText')}/><section className="wrap" style={{paddingBottom:100}}><div className="feature-band"><div className="feature-content"><span className="kicker">{t('catalogue')}</span><h2 className="display">{t('familyAll')}</h2><p>{t('collectionsText')}</p><Link className="btn" href="/products">{t('proBrowse')} <ArrowRight size={15}/></Link></div><img src="/images/permolit-inspiration.webp" alt="Official Permolit room image with a deep green feature wall" loading="lazy"/></div><div style={{paddingTop:60}}><span className="kicker">{t('verified')}</span><p><Link className="text-link" href="/contact">{t('proContact')} <ArrowRight size={14}/></Link></p></div></section></main>}
+function About({t}:{t:(k:CopyKey)=>string}) {return <main className="page"><Intro kicker={t('about')} title={t('aboutTitle')} text={t('aboutText')}/><section className="wrap" style={{paddingBottom:100}}><div className="split"><div className="split-image"><img src="/images/permolit-inspiration-3.webp" alt="Official Permolit room image featuring a warm terracotta wall" loading="lazy"/></div><div className="split-copy"><span className="kicker">{t('aboutFact')}</span><h2 className="display">NURDA × Permolit</h2><p>{t('aboutText')}</p><div className="contact-detail"><small>{t('location')}</small>{t('aboutPlace')}</div><a className="text-link" href={officialSources.permolitProducts} target="_blank" rel="noreferrer">{t('officialSource')} <ExternalLink size={13}/></a></div></div></section></main>}
+function Contact({t}:{t:(k:CopyKey)=>string}) {
+ const [values,setValues]=useState({name:'',email:'',subject:'',message:''});const [errors,setErrors]=useState<Record<string,string>>({});const [status,setStatus]=useState('');
+ const labels={name:t('formName'),email:t('formEmail'),subject:t('formSubject'),message:t('formMessage')};
+ function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();const next:Record<string,string>={};(Object.keys(values) as (keyof typeof values)[]).forEach(k=>{if(!values[k].trim())next[k]=t('required')});if(values.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email))next.email=t('validEmail');setErrors(next);setStatus('');if(Object.keys(next).length)return;const body=`${values.message}\n\n${values.name}\n${values.email}`;const href=`mailto:siparis@nurda.com?subject=${encodeURIComponent(values.subject)}&body=${encodeURIComponent(body)}`;setStatus(t('formSuccess'));window.location.href=href}
+ function input(k:keyof typeof values,textarea=false){
+  const shared={id:`contact-${k}`,value:values[k],onChange:(e:ChangeEvent<HTMLInputElement|HTMLTextAreaElement>)=>setValues({...values,[k]:e.target.value}), 'aria-invalid':!!errors[k], 'aria-describedby':errors[k]?`error-${k}`:undefined, 'data-testid':`input-contact-${k}`};
+  return <div className="form-field"><label htmlFor={`contact-${k}`}>{labels[k]}</label>{textarea?<textarea {...shared}/>:<input {...shared} type={k==='email'?'email':'text'} />}{errors[k]&&<div className="error-msg" id={`error-${k}`} role="alert">{errors[k]}</div>}</div>;
+ }
+ return <main className="page"><Intro kicker={t('contact')} title={t('contactTitle')} text={t('contactText')}/><section className="wrap contact-grid"><aside><div className="contact-detail"><small>{t('location')}</small>Zakho, Iraq</div><div className="contact-detail"><small>{t('telephone')}</small><a dir="ltr" href="tel:+9647503500202">+964 750 350 0202</a></div><div className="contact-detail"><small>{t('email')}</small><a href="mailto:siparis@nurda.com">siparis@nurda.com</a></div></aside><form className="contact-form" onSubmit={submit} noValidate><div className="form-row">{input('name')}{input('email')}</div>{input('subject')}{input('message',true)}<p style={{fontSize:12,color:'#6b7169',margin:0}}>{t('contactNote')}</p><button className="btn" type="submit" data-testid="button-contact-submit">{t('send')} <ArrowRight size={15}/></button>{status&&<div className="form-status" role="status" aria-live="polite">{status}</div>}</form></section></main>
+}
+function NotFound({t}:{t:(k:CopyKey)=>string}) {return <main className="not-found"><div><span className="kicker">NURDA · 404</span><h1 className="display">404</h1><p>{t('notFound')}</p><Link className="btn" href="/">{t('backHome')} <ArrowDownRight size={16}/></Link></div></main>}
+function PageMeta({t}:{t:(k:CopyKey)=>string}) {
+ const [loc]=useLocation();useEffect(()=>{const pageKeys:Record<string,CopyKey>={'/':'homeTitle','/products':'catalogue','/colour-studio':'studio','/inspiration':'inspiration','/guides':'guides','/professionals':'professionals','/about':'about','/contact':'contact'};const product=loc.startsWith('/product/')?products.find(p=>p.slug===loc.slice('/product/'.length)):undefined;const family=loc.startsWith('/products/')?families.find(f=>f.slug===loc.slice('/products/'.length)):undefined;const title=loc==='/'?'NURDA Paint — '+t('verified'):product?`${product.name} — NURDA Paint`:family?`${family.name} — NURDA Paint`:`NURDA Paint — ${t(pageKeys[loc]||'notFound')}`;const description=product?t('productText'):family?`${family.name}. ${t('catalogueText')}`:loc==='/contact'?t('contactText'):loc==='/colour-studio'?t('studioText'):loc==='/inspiration'?t('inspirationText'):t('homeText');document.title=title;const setMeta=(selector:string,attribute:string,value:string)=>{let meta=document.querySelector(selector);if(!meta){meta=document.createElement('meta');meta.setAttribute(attribute,selector.includes('property')?selector.split('"')[1]:selector.split('"')[1]);document.head.appendChild(meta)}meta.setAttribute('content',value)};setMeta('meta[name="description"]','name',description);setMeta('meta[property="og:title"]','property',title);setMeta('meta[property="og:description"]','property',description);},[loc,t]);return null;
+}
+function RoutedErrorBoundary({children}:{children:ReactNode}){const [location]=useLocation();return <ErrorBoundary resetKey={location}>{children}</ErrorBoundary>}
+function RouterApp() {
+ const {lang,setLang,t}=useLanguage();
+ const [path] = useLocation();
+ useLayoutEffect(()=>{window.scrollTo({top:0,behavior:'instant'})},[path,!!lang]);
+ if (!lang) return <LanguageWelcome onSelect={setLang}/>;
+ return <><PageMeta t={t}/><Header lang={lang} setLang={setLang} t={t}/><RoutedErrorBoundary><Switch>
+  <Route path="/" component={()=> <Home t={t}/>}/>
+  <Route path="/products" component={()=> <Catalogue t={t}/>}/>
+  <Route path="/products/:familySlug" component={()=>{const {familySlug=''}=useParams();return families.some(f=>f.slug===familySlug)?<Catalogue key={familySlug} t={t} familyOnly={familySlug}/>:<NotFound t={t}/>}}/>
+  <Route path="/product/:productSlug" component={()=> <ProductDetail t={t}/>}/>
+  <Route path="/colour-studio" component={()=> <ColourStudio t={t}/>}/>
+  <Route path="/inspiration" component={()=> <Inspiration t={t}/>}/>
+  <Route path="/guides" component={()=> <Guides t={t}/>}/>
+  <Route path="/professionals" component={()=> <Professionals t={t}/>}/>
+  <Route path="/about" component={()=> <About t={t}/>}/>
+  <Route path="/contact" component={()=> <Contact t={t}/>}/>
+  <Route component={()=> <NotFound t={t}/>}/>
+ </Switch></RoutedErrorBoundary><Footer t={t} reset={()=>setLang(null)}/></>;
+}
+function App(){return <QueryClientProvider client={queryClient}><TooltipProvider><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/,'')}><RouterApp/></WouterRouter><Toaster/></TooltipProvider></QueryClientProvider>}
 export default App;

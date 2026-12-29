@@ -1,0 +1,1 @@
+- [NURDA brand accuracy](brand.md) — official artwork only; a product-page title alone cannot verify packaging.

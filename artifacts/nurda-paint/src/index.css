@@ -1,5 +1,7 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap');
 @import 'tailwindcss';
 @import 'tw-animate-css';
+@import './nurda.css';
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
@@ -78,72 +80,72 @@
   --elevate-1: rgba(0, 0, 0, 0.03);
   --elevate-2: rgba(0, 0, 0, 0.08);
 
-  --background: red; /*replace with H S L */
+  --background: 42 33% 95%;
 
-  --foreground: red; /*replace with H S L */
+  --foreground: 160 18% 15%;
 
-  --border: red; /*replace with H S L */
+  --border: 38 15% 83%;
 
-  --card: red; /*replace with H S L */
+  --card: 42 30% 97%;
 
-  --card-foreground: red; /*replace with H S L */
+  --card-foreground: 160 18% 15%;
 
-  --card-border: red; /*replace with H S L */
+  --card-border: 38 15% 83%;
 
-  --sidebar: red; /*replace with H S L */
+  --sidebar: 42 33% 95%;
 
-  --sidebar-foreground: red; /*replace with H S L */
+  --sidebar-foreground: 160 18% 15%;
 
-  --sidebar-border: red; /*replace with H S L */
+  --sidebar-border: 38 15% 83%;
 
-  --sidebar-primary: red; /*replace with H S L */
+  --sidebar-primary: 157 31% 24%;
 
-  --sidebar-primary-foreground: red; /*replace with H S L */
+  --sidebar-primary-foreground: 42 33% 95%;
 
-  --sidebar-accent: red; /*replace with H S L */
+  --sidebar-accent: 40 25% 89%;
 
-  --sidebar-accent-foreground: red; /*replace with H S L */
+  --sidebar-accent-foreground: 160 18% 15%;
 
-  --sidebar-ring: red; /*replace with H S L */
+  --sidebar-ring: 157 31% 24%;
 
-  --popover: red; /*replace with H S L */
+  --popover: 42 30% 97%;
 
-  --popover-foreground: red; /*replace with H S L */
+  --popover-foreground: 160 18% 15%;
 
-  --popover-border: red; /*replace with H S L */
+  --popover-border: 38 15% 83%;
 
-  --primary: red; /*replace with H S L */
+  --primary: 157 31% 24%;
 
-  --primary-foreground: red; /*replace with H S L */
+  --primary-foreground: 42 33% 95%;
 
-  --secondary: red; /*replace with H S L */
+  --secondary: 40 25% 89%;
 
-  --secondary-foreground: red; /*replace with H S L */
+  --secondary-foreground: 160 18% 15%;
 
-  --muted: red; /*replace with H S L */
+  --muted: 40 20% 90%;
 
-  --muted-foreground: red; /*replace with H S L */
+  --muted-foreground: 156 8% 40%;
 
-  --accent: red; /*replace with H S L */
+  --accent: 42 35% 77%;
 
-  --accent-foreground: red; /*replace with H S L */
+  --accent-foreground: 160 18% 15%;
 
-  --destructive: red; /*replace with H S L */
+  --destructive: 2 65% 44%;
 
-  --destructive-foreground: red; /*replace with H S L */
+  --destructive-foreground: 42 33% 95%;
 
-  --input: red; /*replace with H S L */
-  --ring: red; /*replace with H S L */
-  --chart-1: red; /*replace with H S L */
-  --chart-2: red; /*replace with H S L */
-  --chart-3: red; /*replace with H S L */
-  --chart-4: red; /*replace with H S L */
-  --chart-5: red; /*replace with H S L */
+  --input: 38 15% 83%;
+  --ring: 157 31% 24%;
+  --chart-1: 157 31% 24%;
+  --chart-2: 42 35% 58%;
+  --chart-3: 16 35% 48%;
+  --chart-4: 185 18% 42%;
+  --chart-5: 83 17% 52%;
 
-  --app-font-sans: 'Inter', sans-serif;
-  --app-font-serif: Georgia, serif;
-  --app-font-mono: Menlo, monospace;
-  --radius: 0.5rem; /* 8px */
+  --app-font-sans: 'DM Sans', 'Noto Sans Arabic', sans-serif;
+  --app-font-serif: 'Cormorant Garamond', 'Noto Sans Arabic', serif;
+  --app-font-mono: 'DM Sans', monospace;
+  --radius: 0.5rem;
   --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0); /*replace with H S L */
   --shadow-xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0); /*replace with H S L */
   --shadow-sm:
@@ -227,68 +229,68 @@
   --elevate-1: rgba(255, 255, 255, 0.04);
   --elevate-2: rgba(255, 255, 255, 0.09);
 
-  --background: red; /*replace with H S L */
+  --background: 160 18% 13%;
 
-  --foreground: red; /*replace with H S L */
+  --foreground: 42 25% 92%;
 
-  --border: red; /*replace with H S L */
+  --border: 160 10% 30%;
 
-  --card: red; /*replace with H S L */
+  --card: 160 16% 17%;
 
-  --card-foreground: red; /*replace with H S L */
+  --card-foreground: 42 25% 92%;
 
-  --card-border: red; /*replace with H S L */
+  --card-border: 160 10% 30%;
 
-  --sidebar: red; /*replace with H S L */
+  --sidebar: 160 18% 13%;
 
-  --sidebar-foreground: red; /*replace with H S L */
+  --sidebar-foreground: 42 25% 92%;
 
-  --sidebar-border: red; /*replace with H S L */
+  --sidebar-border: 160 10% 30%;
 
-  --sidebar-primary: red; /*replace with H S L */
+  --sidebar-primary: 42 35% 67%;
 
-  --sidebar-primary-foreground: red; /*replace with H S L */
+  --sidebar-primary-foreground: 160 18% 13%;
 
-  --sidebar-accent: red; /*replace with H S L */
+  --sidebar-accent: 160 12% 24%;
 
-  --sidebar-accent-foreground: red; /*replace with H S L */
+  --sidebar-accent-foreground: 42 25% 92%;
 
-  --sidebar-ring: red; /*replace with H S L */
+  --sidebar-ring: 42 35% 67%;
 
-  --popover: red; /*replace with H S L */
+  --popover: 160 16% 17%;
 
-  --popover-foreground: red; /*replace with H S L */
+  --popover-foreground: 42 25% 92%;
 
-  --popover-border: red; /*replace with H S L */
+  --popover-border: 160 10% 30%;
 
-  --primary: red; /*replace with H S L */
+  --primary: 42 35% 67%;
 
-  --primary-foreground: red; /*replace with H S L */
+  --primary-foreground: 160 18% 13%;
 
-  --secondary: red; /*replace with H S L */
+  --secondary: 160 12% 24%;
 
-  --secondary-foreground: red; /*replace with H S L */
+  --secondary-foreground: 42 25% 92%;
 
-  --muted: red; /*replace with H S L */
+  --muted: 160 12% 24%;
 
-  --muted-foreground: red; /*replace with H S L */
+  --muted-foreground: 42 15% 68%;
 
-  --accent: red; /*replace with H S L */
+  --accent: 42 35% 67%;
 
-  --accent-foreground: red; /*replace with H S L */
+  --accent-foreground: 160 18% 13%;
 
-  --destructive: red; /*replace with H S L */
+  --destructive: 2 60% 54%;
 
-  --destructive-foreground: red; /*replace with H S L */
+  --destructive-foreground: 42 25% 92%;
 
   /* Used as the border around inputs. Dark mode: Should be a border that is light enough to have high contrast when rendered on a --card background. More contrast than standard --border */
-  --input: red; /*replace with H S L */
-  --ring: red; /*replace with H S L */
-  --chart-1: red; /*replace with H S L */
-  --chart-2: red; /*replace with H S L */
-  --chart-3: red; /*replace with H S L */
-  --chart-4: red; /*replace with H S L */
-  --chart-5: red; /*replace with H S L */
+  --input: 160 10% 30%;
+  --ring: 42 35% 67%;
+  --chart-1: 42 35% 67%;
+  --chart-2: 157 31% 47%;
+  --chart-3: 16 35% 58%;
+  --chart-4: 185 18% 58%;
+  --chart-5: 83 17% 62%;
 
   --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0);
   --shadow-xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0);
