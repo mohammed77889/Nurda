@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "NURDA Paint"
+description = "An independent, multilingual product and inspiration website for NURDA Paint in Zakho, Iraq, featuring verified manufacturer products, technical resources, and customer enquiries."
+version = "1.0.0"
+id = "artifacts/nurda-paint"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22057
+
+[services.development]
+run = "pnpm --filter @workspace/nurda-paint run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/nurda-paint", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/nurda-paint/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22057"
+BASE_PATH = "/"
