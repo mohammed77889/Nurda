@@ -1,0 +1,2 @@
+artifacts/nurda-paint/public/nurda-cloudflare.zip filter=lfs diff=lfs merge=lfs -text
+nurda-cloudflare.zip filter=lfs diff=lfs merge=lfs -text
